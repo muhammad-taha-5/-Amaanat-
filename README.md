@@ -1,6 +1,6 @@
 ﻿<div align="center">
 
-# ðŸ•Œ Amaanat (Ø£Ù…Ø§Ù†Ø©)
+#  Amaanat (أمانة)
 
 ### *Every Act of Kindness, Verified & Delivered*
 **One Platform for Every Kind of Giving**
