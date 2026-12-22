@@ -1,0 +1,155 @@
+.header {
+  background: #ffffff;
+  border-bottom: 1px solid #e4ece6;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 6vw;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.logoSvg {
+  flex-shrink: 0;
+}
+
+.brandTextGroup {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brandName {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0F5132;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #4b6356;
+  margin-top: 2px;
+}
+
+.navActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.navLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.navLink,
+.navLinkBtn {
+  color: #1f2e25;
+  font-weight: 600;
+  font-size: 0.93rem;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.navLink:hover,
+.navLinkBtn:hover {
+  color: #0F5132;
+}
+
+.bloodLink {
+  color: #b91c1c;
+}
+
+.bloodLink:hover {
+  color: #991b1b;
+}
+
+.userControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.quickDonateBtn {
+  background: #D97706;
+  color: #ffffff;
+  font-weight: 700;
+  border: none;
+  padding: 0.42rem 0.95rem;
+  border-radius: 8px;
+}
+
+.quickDonateBtn:hover {
+  background: #b45309;
+  color: #ffffff;
+}
+
+.userBadge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0F5132;
+  background: #eaf4ee;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.userBadge:hover {
+  background: #d7ebdf;
+  color: #0F5132;
+}
+
+.authButtons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loginLink {
+  color: #0F5132;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+}
+
+.loginLink:hover {
+  color: #14532D;
+  text-decoration: underline;
+}
+
+.signupBtn {
+  background: #D97706;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.45rem 1rem;
+}
+
+.signupBtn:hover {
+  background: #b45309;
+  color: #ffffff;
+}
+

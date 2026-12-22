@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap');
+:root {
+  --green: #0F5132;
+  --green-dark: #14532D;
+  --orange: #D97706;
+  --gold: #F59E0B;
+  --mist: #f3f6f2;
+}
+body { font-family: 'Figtree', sans-serif; background: var(--mist); color: #1a2820; }
+.btn-brand { background: var(--orange); color: #fff; font-weight: 700; border: none; }
+.btn-brand:hover { background: #b45309; color: #fff; }
+.form-box { max-width: 520px; margin: 2.5rem auto; padding: 1.75rem; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 81, 50, 0.06); }

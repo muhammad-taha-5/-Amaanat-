@@ -1,0 +1,7 @@
+[
+  { "id": "zakat", "icon": "💰", "title": "Financial & Zakat", "tag": "Zero fee deduction", "unit": "Amount (PKR)" },
+  { "id": "food", "icon": "🧺", "title": "Food & Ration", "tag": "Local pickup and delivery", "unit": "Ration packs" },
+  { "id": "clothes", "icon": "👕", "title": "Clothes & Essentials", "tag": "Seasonal and dignity kits", "unit": "Items" },
+  { "id": "blood", "icon": "🩸", "title": "Urgent Blood SOS", "tag": "Blood group matching", "unit": "Blood bags" },
+  { "id": "medical", "icon": "🏥", "title": "Medical & Medicine Aid", "tag": "Medicines, surgeries & hospital bills", "unit": "Amount (PKR)" }
+]

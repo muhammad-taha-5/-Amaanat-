@@ -1,0 +1,17 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+}
+
+.footer {
+  padding: 1.5rem 6vw;
+  background: var(--green-dark);
+  color: #ffffff;
+  text-align: center;
+  font-size: 0.92rem;
+}
