@@ -80,7 +80,7 @@ The application is designed to track every financial donation, ration kit, cloth
 | 2 | 🧺 **Food & Ration** | Utility Store Verified | Standardized dry ration kits that resist spoilage, voucher PINs, receipt verification, quantity tracking |
 | 3 | 👕 **Clothes & Essentials** | Volunteer & OTP Verified | Seasonal clothing and household kits matched between donors, recipients and volunteers, with weight/capacity awareness |
 | 4 | 🩸 **Urgent Blood SOS** | Blood group matching | Emergency matching of recipients, hospital requirements and nearby blood banks/donors, with prescription or hospital verification |
-| 5 | 💊 **Medical & Medicine Aid** | Verified payment and receipts | Help with medicines, surgeries and hospital bills, with payment and receipt tracking |
+| 5 | 💊 **Medical & Medicine Aid** | Prescription & Zakat Verified | Dual fulfillment: direct PKR funds with duplicate-TID blocking OR physical medicine/equipment delivery via Volunteer with future-expiry guard, unopened safety check, and Shariah Zakat eligibility screening |
 
 > The badges describe the app’s designed verification workflows and UI labels. In Phase 1, verification is simulated in the browser.
 
@@ -117,7 +117,8 @@ After login, `Dashboard.jsx` routes each user to their own portal, and `Navbar.j
 ### 🚴 Volunteer Portal — `VolunteerDashboard.jsx`
 
 - View personal ⭐ **average rating**, **trust score** and **completed deliveries**.
-- Browse the **Available Pickup Board** for physical donations (Food & Ration, Clothes & Essentials).
+- Set **Transport Mode & Max Weight Capacity** (`On Foot / Bicycle`: 5 kg, `Motorbike`: 15 kg, `Car / Rickshaw / Van`: 50 kg), automatically blocking overweight parcels on the Pickup Board.
+- Browse the **Available Pickup Board** for physical deliveries (**Food, Clothes & Essentials, and Prescribed Medicines**).
 - **Privacy-first masking:** full phone numbers and exact street addresses stay hidden until the volunteer clicks **Accept Task**.
 
 ### 🛡️ NGO Admin Command Center — `NgoVerificationQueue.jsx`
@@ -137,7 +138,7 @@ A protected, pre-seeded admin account (excluded from public signup) with four ov
 
 ## 🔄 Workflow Diagrams
 
-### 1. Physical Chain of Custody (Food, Clothes & Essentials)
+### 1. Physical Chain of Custody (Food, Clothes & Essentials, and Prescribed Medicines)
 
 ```mermaid
 flowchart LR
@@ -246,7 +247,7 @@ flowchart TD
 
 ## 📁 Project Folder Structure
 
-The supplied source layout lists 50 files. Components are
+The supplied source layout lists 56 files. Components are
 grouped below by their responsibilities for easier navigation. The headings
 in square brackets are logical groups, not additional physical directories.
 
@@ -311,6 +312,13 @@ src/
     │   ├── ClothesModals.jsx
     │   └── ClothesAccordionBody.jsx
     │
+    ├── [Medical & Medicine Aid]
+    │   ├── MedicalAidPortal.jsx
+    │   ├── MedicalRequestForm.jsx
+    │   ├── MedicalDonorForm.jsx
+    │   ├── MedicalModals.jsx
+    │   └── MedicalAccordionBody.jsx
+    │
     ├── [Shared delivery & tracking]
     │   ├── DonationAccordionItem.jsx
     │   ├── DeliveryStepperTracker.jsx
@@ -338,10 +346,10 @@ src/
 | `/category/blood` | `BloodSosPortal.jsx` |
 | `/category/food` | `FoodRationPortal.jsx` |
 | `/category/clothes` | `ClothesEssentialsPortal.jsx` |
-| `/category/medical` | `Category.jsx` list + `PaymentProofCard.jsx` |
+| `/category/medical` | `MedicalAidPortal.jsx` |
 
 - `Dashboard.jsx` switches on `user.role`: `donor`, `receiver`, `volunteer` or `admin`.
-- `DonationAccordionItem.jsx` loads the right body by category (payment proof, blood, food or clothes), and adds `VolunteerDeliveryCard.jsx` for active physical deliveries.
+- `DonationAccordionItem.jsx` loads the right body by category (payment proof, blood, food, clothes or medical), and adds `VolunteerDeliveryCard.jsx` for active physical deliveries.
 
 ---
 
@@ -358,8 +366,8 @@ src/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/muhammad-taha-5/Amaanat.git
-cd Amaanat
+git clone https://github.com/muhammad-taha-5/-Amaanat-.git
+cd -Amaanat-
 
 # 2. Install dependencies
 npm install
@@ -377,9 +385,9 @@ The app seeds demo data on first load. These credentials are intended only for t
 | Role | How to test |
 | --- | --- |
 | 🛡️ **NGO Admin** (pre-seeded) | Email: `admin@amaanat.pk`, Password: `Admin1234?`. Review pending verifications, disputes, the user directory and the audit log. |
-| 🤲 **Donor** | Use Quick Test Accounts, or sign up as Donor. Post a donation, upload a payment proof, track a delivery. |
-| 🏠 **Recipient** | Use Quick Test Accounts, or sign up as Recipient. Post a request, view the secret OTP, confirm receipt, rate the volunteer. |
-| 🚴 **Volunteer** | Use Quick Test Accounts. Accept a task from the Pickup Board, upload photos, complete delivery with the OTP. |
+| 🤲 **Donor** | Use **Donor Quick Login** (or sign up as Donor). Post a donation, upload a payment proof, track a delivery. |
+| 🏠 **Recipient** | Email: `shazia.demo@amaanat.pk` or `fatima.demo@amaanat.pk`, Password: `Test@1234` (or use Quick Test Accounts). Post a request, view the secret OTP, confirm receipt, rate the volunteer. |
+| 🚴 **Volunteer** | Email: `bilal.volunteer@amaanat.pk`, Password: `Test@1234` (or use Quick Test Accounts). Set transport capacity, accept a task from the Pickup Board, upload photos, complete delivery with the OTP. |
 
 > 💡 **Suggested end-to-end demo:** Donor posts a clothes donation → Volunteer accepts it from the Pickup Board → Volunteer uploads the pickup photo → marks it in transit → Recipient reads out the 6-digit OTP → Volunteer enters OTP and delivery photo → Recipient rates the volunteer.
 >
@@ -412,7 +420,6 @@ The app seeds demo data on first load. These credentials are intended only for t
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/muhammad-taha-5 "Visit my GitHub profile")
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-FFFFFF?style=for-the-badge&logo=linkedin&logoColor=0A66C2)](https://www.linkedin.com/in/muhammad-taha-khuwaja-/ "Connect with me on LinkedIn")
 
-Released under the **MIT License**. See the `LICENSE` file for details.
 Released under the **MIT License**. See the `LICENSE` file for details.
 
 <div align="center">
