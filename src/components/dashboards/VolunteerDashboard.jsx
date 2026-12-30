@@ -13,6 +13,7 @@ import {
 const getTaskWeightKg = (task) => {
   const explicit =
     task?.clothesKit?.estimatedWeightKg ??
+    task?.medicalAid?.estimatedWeightKg ??
     task?.shipments?.[0]?.estimatedWeightKg ??
     task?.estimatedWeightKg;
   if (explicit !== undefined && explicit !== null && !Number.isNaN(Number(explicit))) {
@@ -20,6 +21,11 @@ const getTaskWeightKg = (task) => {
   }
   return Number((Number(task?.quantity || 1) * 2).toFixed(1));
 };
+
+const isDeliverableTask = (e) =>
+  isPhysicalCategory(e.category) ||
+  (e.category === 'medical' &&
+    (e.deliveryStatus === 'AWAITING_VOLUNTEER' || e.delivery || (e.shipments || []).length > 0));
 
 export default function VolunteerDashboard() {
   const { user, updateVolunteerStats } = useAuth();
@@ -38,14 +44,14 @@ export default function VolunteerDashboard() {
   // Unmatched/ready physical donations & shipments awaiting Volunteer pickup
   const availableTasks = entries.filter(
     (e) =>
-      isPhysicalCategory(e.category) &&
+      isDeliverableTask(e) &&
       (e.status !== 'open' || e.deliveryStatus === 'AWAITING_VOLUNTEER') &&
       !e.delivery
   );
 
   // Deliveries already assigned to this Volunteer (VOLUNTEER_ASSIGNED, IN_TRANSIT, DELIVERED)
   const myDeliveries = entries.filter(
-    (e) => isPhysicalCategory(e.category) && e.delivery?.volunteerCnic === user.cnic
+    (e) => isDeliverableTask(e) && e.delivery?.volunteerCnic === user.cnic
   );
 
   const handleSaveTransport = (nextModeId) => {
@@ -213,7 +219,11 @@ export default function VolunteerDashboard() {
                 const weightKg = getTaskWeightKg(task);
                 const withinLimit = weightKg <= currentMaxWeightKg;
                 const cityLabel = task.clothesKit?.cityArea || task.city || owner?.city || 'Pakistan';
-                const kitSummary = task.clothesKit?.kitLabel || task.title || `${task.quantity} item(s)`;
+                const kitSummary =
+                  task.clothesKit?.kitLabel ||
+                  task.medicalAid?.careTypeLabel ||
+                  task.title ||
+                  `${task.quantity} item(s)`;
 
                 return (
                   <li

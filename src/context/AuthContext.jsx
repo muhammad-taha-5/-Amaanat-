@@ -10,6 +10,7 @@ import {
   seedBloodDemoData,
   seedRationDemoData,
   seedClothesDemoData,
+  seedMedicalDemoData,
   ensureSeededUserPasswords,
 } from '../utils/storage';
 import {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
     seedBloodDemoData();
     seedRationDemoData();
     seedClothesDemoData();
+    seedMedicalDemoData();
     ensureSeededUserPasswords();
   }, []);
 

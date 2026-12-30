@@ -101,7 +101,9 @@ export default function VolunteerDeliveryCard({ entry, user, onUpdateEntry }) {
     setError('');
 
     const isClothes = entry.category === 'clothes';
-    if (!isClothes && !deliveryPhoto) {
+    const isMedicalPhysical = entry.category === 'medical';
+    const isOptionalPhoto = isClothes || isMedicalPhysical;
+    if (!isOptionalPhoto && !deliveryPhoto) {
       setError('Please upload a Delivery Photo (.jpg or .png) showing items/receipt.');
       return;
     }
@@ -120,17 +122,22 @@ export default function VolunteerDeliveryCard({ entry, user, onUpdateEntry }) {
       deliveredAt,
     }));
 
-    const remKits = Number(
-      entry.clothesKit?.remainingKits ??
-        entry.clothesKit?.remainingPacks ??
-        entry.remainingKits ??
-        0
-    );
+    const remKits = isClothes
+      ? Number(entry.clothesKit?.remainingKits ?? entry.clothesKit?.remainingPacks ?? entry.remainingKits ?? 0)
+      : Number(entry.medicalAid?.remainingPacks ?? entry.remainingPacks ?? 0);
+    const remAmount = isMedicalPhysical
+      ? Math.max(0, Number(entry.goalAmount ?? 0) - Number(entry.confirmedAmount ?? 0) - Number(entry.pendingAmount ?? 0))
+      : 0;
+    const hasPendingFinancial = isMedicalPhysical
+      ? (entry.medicalContributions || entry.paymentProofs || []).some(
+          (c) => c.status === 'pending_verification' || c.status === 'PROOF_SUBMITTED'
+        )
+      : false;
     const allShipmentsDelivered =
       updatedShipments.length === 0 ||
       updatedShipments.every((s) => s.deliveryStatus === 'DELIVERED');
-    const nextParentStatus = isClothes
-      ? remKits === 0 && allShipmentsDelivered
+    const nextParentStatus = isOptionalPhoto
+      ? remKits <= 0 && remAmount <= 0 && !hasPendingFinancial && allShipmentsDelivered
         ? '✅ Donation Completed'
         : 'Partially Delivered'
       : 'delivered';
@@ -277,7 +284,7 @@ export default function VolunteerDeliveryCard({ entry, user, onUpdateEntry }) {
             Complete Doorstep Delivery
           </div>
           <label className="form-label small fw-semibold mb-1">
-            {entry.category === 'clothes'
+            {entry.category === 'clothes' || entry.category === 'medical'
               ? 'Optional Doorstep Handover Photo Proof (.jpg / .png)'
               : 'Step 4: Upload Delivery Photo (items/receipt only, .jpg / .png) *'}
           </label>
@@ -285,7 +292,7 @@ export default function VolunteerDeliveryCard({ entry, user, onUpdateEntry }) {
             className="form-control form-control-sm mb-2"
             type="file"
             accept=".jpg,.jpeg,.png"
-            required={entry.category !== 'clothes'}
+            required={entry.category !== 'clothes' && entry.category !== 'medical'}
             onChange={(e) => handlePhotoUpload(setDeliveryPhoto, e)}
           />
           <label className="form-label small fw-semibold mb-1">

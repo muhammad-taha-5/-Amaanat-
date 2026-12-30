@@ -285,3 +285,31 @@ export function checkHiddenFamilyWealth(user, allUsers = [], allEntries = []) {
   };
 }
 
+/**
+ * Automatic Shariah Zakat screening for Medical Aid requests:
+ * Reuses non-Syed lineage, below-Nisab eligibility, NGO verification status,
+ * and checkHiddenFamilyWealth() without duplicating Zakat rules in UI components.
+ */
+export function evaluateMedicalZakatEligibility(user, allUsers = [], allEntries = []) {
+  if (!user || user.role !== 'receiver') {
+    return { eligible: false, reason: 'General Medical Aid (Non-recipient account)' };
+  }
+  if (user.isSyed) {
+    return { eligible: false, reason: 'Syed / Hashmi lineage — General Medical Aid / Sadaqah only' };
+  }
+  if (user.accountStatus === 'PENDING_NGO_VERIFICATION' || user.accountStatus === 'REJECTED_NGO_VERIFICATION') {
+    return { eligible: false, reason: `Account ${user.accountStatus} — General Medical Aid only until NGO approval` };
+  }
+  const wealthCheck = checkHiddenFamilyWealth(user, allUsers, allEntries);
+  if (user.reviewFlag?.flagged || wealthCheck.flagged) {
+    return { eligible: false, reason: user.reviewFlag?.reason || wealthCheck.reason };
+  }
+  if (!user.zakatEligibility?.eligible) {
+    return { eligible: false, reason: 'Nisab eligibility not verified below Nisab — General Medical Aid only' };
+  }
+  return {
+    eligible: true,
+    reason: 'Verified Non-Syed & Below Nisab — 100% Zakat Eligible',
+  };
+}
+

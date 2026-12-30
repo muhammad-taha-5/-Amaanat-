@@ -22,6 +22,9 @@ export default function CategoryCard({ id, icon, title, tag, onSelect }) {
         {id === 'clothes' && (
           <span className={styles.verifiedBadge}>Volunteer &amp; OTP Verified</span>
         )}
+        {id === 'medical' && (
+          <span className={styles.verifiedBadge}>Prescription &amp; Zakat Verified</span>
+        )}
       </div>
       <h3 className="h5 fw-bold mb-1">{title}</h3>
       <p className="mb-0 text-secondary small">{tag}</p>

@@ -4,6 +4,7 @@ import VolunteerDeliveryCard from './VolunteerDeliveryCard.jsx';
 import BloodSosAccordionBody from './BloodSosAccordionBody.jsx';
 import FoodRationAccordionBody from './FoodRationAccordionBody.jsx';
 import ClothesAccordionBody from './ClothesAccordionBody.jsx';
+import MedicalAccordionBody from './MedicalAccordionBody.jsx';
 import {
   formatCnic,
   getDonationFundLabel,
@@ -32,6 +33,7 @@ export default function DonationAccordionItem({
   const isBloodSos = entry.category === 'blood' && Boolean(entry.bloodSos);
   const isFoodRation = entry.category === 'food' && Boolean(entry.rationKit);
   const isClothesKit = entry.category === 'clothes' && Boolean(entry.clothesKit);
+  const isMedicalAid = entry.category === 'medical' && Boolean(entry.medicalAid);
   const { availableRemaining, isFulfilled } = getFundingStats(entry);
 
   const proofsList = entry.paymentProofs?.length
@@ -163,9 +165,16 @@ export default function DonationAccordionItem({
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-shrink-0 ms-2">
-          {isDigital && !allConfirmed && (
+          {isDigital && !allConfirmed && !isMedicalAid && (
             <span className="badge text-bg-light border text-dark flex-shrink-0">
               Remaining: PKR {availableRemaining.toLocaleString()}
+            </span>
+          )}
+          {isMedicalAid && !allConfirmed && (
+            <span className="badge text-bg-light border text-dark flex-shrink-0">
+              {entry.medicalAid.fulfillmentMode === 'physical'
+                ? `Remaining: ${Number(entry.medicalAid.remainingPacks ?? entry.remainingPacks ?? entry.quantity)} Kits`
+                : `Remaining: PKR ${availableRemaining.toLocaleString()}`}
             </span>
           )}
           {isFoodRation && (
@@ -232,7 +241,15 @@ export default function DonationAccordionItem({
             />
           )}
 
-          {isPhysical && entry.delivery && (
+          {isMedicalAid && (
+            <MedicalAccordionBody
+              entry={entry}
+              user={user}
+              onUpdateEntry={onUpdateEntry}
+            />
+          )}
+
+          {(isPhysical || (isMedicalAid && entry.delivery)) && entry.delivery && (
             <VolunteerDeliveryCard
               entry={entry}
               user={user}
@@ -240,7 +257,7 @@ export default function DonationAccordionItem({
             />
           )}
 
-          {isDigital && (
+          {isDigital && !isMedicalAid && (
             <PaymentProofCard
               entry={entry}
               user={user}

@@ -32,6 +32,8 @@ export default function AdminDisputeModal({
   const fraudList =
     kind === 'ration_fraud'
       ? entry.rationFraudReports || []
+      : kind === 'medical_fraud'
+      ? entry.medicalFraudReports || []
       : entry.bloodFraudReports || [];
   const latestFraud =
     kind === 'ration_denial_audit'
@@ -247,6 +249,7 @@ export default function AdminDisputeModal({
 
               {(kind === 'blood_fraud' ||
                 kind === 'ration_fraud' ||
+                kind === 'medical_fraud' ||
                 kind === 'ration_denial_audit' ||
                 kind === 'recipient_ration_fraud') &&
                 latestFraud && (
@@ -308,6 +311,37 @@ export default function AdminDisputeModal({
                         <img
                           src={latestFraud.quotationSlip?.dataUrl || entry.rationKit?.quotationSlip?.dataUrl}
                           alt="Recipient store quotation slip"
+                          className="img-fluid rounded border"
+                          style={{ maxHeight: '180px', objectFit: 'contain' }}
+                        />
+                      </div>
+                    )}
+                    {(latestFraud.prescriptionProof?.dataUrl ||
+                      entry.medicalAid?.prescriptionProof?.dataUrl ||
+                      entry.medicalProof?.dataUrl) && (
+                      <div className="col-sm-6">
+                        <strong className="d-block small mb-1">Prescription / Hospital Bill:</strong>
+                        <img
+                          src={
+                            latestFraud.prescriptionProof?.dataUrl ||
+                            entry.medicalAid?.prescriptionProof?.dataUrl ||
+                            entry.medicalProof?.dataUrl
+                          }
+                          alt="Medical prescription or hospital bill"
+                          className="img-fluid rounded border"
+                          style={{ maxHeight: '180px', objectFit: 'contain' }}
+                        />
+                      </div>
+                    )}
+                    {(entry.medicalAid?.itemPreview?.dataUrl || entry.shipments?.[0]?.itemPhoto?.dataUrl) && (
+                      <div className="col-sm-6">
+                        <strong className="d-block small mb-1">Medicine Box / Expiry Photo:</strong>
+                        <img
+                          src={
+                            entry.medicalAid?.itemPreview?.dataUrl ||
+                            entry.shipments?.[0]?.itemPhoto?.dataUrl
+                          }
+                          alt="Medicine box photo"
                           className="img-fluid rounded border"
                           style={{ maxHeight: '180px', objectFit: 'contain' }}
                         />
@@ -387,7 +421,12 @@ export default function AdminDisputeModal({
                   </div>
                 )}
 
-                {(kind === 'blood_fraud' || kind === 'ration_fraud' || kind === 'blood' || kind === 'digital') && donor && (
+                {(kind === 'blood_fraud' ||
+                  kind === 'ration_fraud' ||
+                  kind === 'medical_fraud' ||
+                  kind === 'blood' ||
+                  kind === 'digital') &&
+                  donor && (
                   <div className="d-flex flex-wrap gap-2 pb-2 border-bottom">
                     {onUpholdStrike && (
                       <button

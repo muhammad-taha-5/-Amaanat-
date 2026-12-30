@@ -7,6 +7,7 @@ import FinancialZakatSection from '../components/FinancialZakatSection.jsx';
 import BloodSosPortal from '../components/BloodSosPortal.jsx';
 import FoodRationPortal from '../components/FoodRationPortal.jsx';
 import ClothesEssentialsPortal from '../components/ClothesEssentialsPortal.jsx';
+import MedicalAidPortal from '../components/MedicalAidPortal.jsx';
 import { load, save, fetchCategories, isPhysicalCategory, isDigitalCategory } from '../utils/storage';
 import { checkBidirectionalZakatBlock, checkHiddenFamilyWealth } from '../utils/zakatRules.js';
 
@@ -221,6 +222,10 @@ export default function Category() {
 
   if (id === 'clothes') {
     return <ClothesEssentialsPortal user={user} />;
+  }
+
+  if (id === 'medical') {
+    return <MedicalAidPortal user={user} />;
   }
 
   const isEntryVerifiedZakat = (entry) => {

@@ -56,6 +56,9 @@ export default function NgoVerificationQueue() {
     if (entry.recipientRationFraud?.reported || entry.adminResolution?.kind === 'recipient_ration_fraud') {
       items.push({ entry, kind: 'recipient_ration_fraud' });
     }
+    if ((entry.medicalFraudReports || []).length > 0 || entry.adminResolution?.kind === 'medical_fraud') {
+      items.push({ entry, kind: 'medical_fraud' });
+    }
     return items;
   });
 
@@ -469,6 +472,9 @@ export default function NgoVerificationQueue() {
               const latestRationFraud = (entry.rationFraudReports || [])[
                 (entry.rationFraudReports || []).length - 1
               ];
+              const latestMedicalFraud = (entry.medicalFraudReports || [])[
+                (entry.medicalFraudReports || []).length - 1
+              ];
               const reason =
                 kind === 'digital'
                   ? entry.paymentProof?.flagReason
@@ -476,6 +482,8 @@ export default function NgoVerificationQueue() {
                   ? `${latestFraud?.donorName || 'Donor'} (${latestFraud?.bagsArranged || 1} bag): ${latestFraud?.reason || 'Fake receipt reported'}`
                   : kind === 'ration_fraud'
                   ? `${latestRationFraud?.donorName || 'Donor'} (${latestRationFraud?.kitsSponsored || 1} kit): ${latestRationFraud?.reason || 'Fake receipt reported'}`
+                  : kind === 'medical_fraud'
+                  ? `${latestMedicalFraud?.donorName || 'Donor'} (PKR ${Number(latestMedicalFraud?.amountPkr || 0).toLocaleString()}): ${latestMedicalFraud?.reason || 'Fake TID/slip reported'}`
                   : kind === 'ration_denial_audit'
                   ? `Repeated Denials (${entry.rationDenialAudit?.denialCount || 3}x): ${entry.rationDenialAudit?.reason || 'Admin audit required'}`
                   : kind === 'recipient_ration_fraud'
@@ -490,6 +498,8 @@ export default function NgoVerificationQueue() {
                   ? latestFraud?.reportedAt
                   : kind === 'ration_fraud'
                   ? latestRationFraud?.reportedAt
+                  : kind === 'medical_fraud'
+                  ? latestMedicalFraud?.reportedAt
                   : kind === 'ration_denial_audit'
                   ? entry.rationDenialAudit?.flaggedAt
                   : kind === 'recipient_ration_fraud'

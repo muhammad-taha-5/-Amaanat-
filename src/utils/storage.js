@@ -111,6 +111,33 @@ export const CLOTHES_KITS = [
   },
 ];
 
+export const MEDICAL_CARE_TYPES = [
+  {
+    id: 'prescription_medicines',
+    label: 'Prescription Medicines & Monthly Packs',
+    contents: 'Diabetes Insulin, Cardiac, Blood Pressure & Chronic Care Medicines',
+    defaultWeightKg: 1.5,
+  },
+  {
+    id: 'surgery_hospital',
+    label: 'Surgery & Hospital Bills',
+    contents: 'Urgent Hospitalization, Operations & Emergency Ward Expenses',
+    defaultWeightKg: 0,
+  },
+  {
+    id: 'lab_diagnostics',
+    label: 'Lab Tests & Medical Diagnostics',
+    contents: 'MRI, CT Scan, Blood Work & Diagnostic Reports',
+    defaultWeightKg: 0,
+  },
+  {
+    id: 'medical_equipment',
+    label: 'Medical Devices & Mobility Aid',
+    contents: 'Wheelchairs, Nebulizers, Glucometers & Oxygen Supplies',
+    defaultWeightKg: 8,
+  },
+];
+
 // Determine clean display label for category / fund type per contribution
 export function getDonationFundLabel(entry, viewerCnic = '') {
   if (!entry) return '';
@@ -1266,6 +1293,212 @@ export function seedClothesDemoData() {
   localStorage.setItem('seed_clothes_v1', '1');
 }
 
+/**
+ * Safely seeds 2 Active Patient Requests (Fatima Noor + Abdul Rehman)
+ * and 1 Active Donor Medicine & Equipment Drive (Muhammad Taha Khuwaja)
+ * without wiping existing localStorage data.
+ */
+export function seedMedicalDemoData() {
+  if (localStorage.getItem('seed_medical_v1')) return;
+
+  const existingUsers = load('users');
+  const existingCnics = new Set(existingUsers.map((u) => u.cnic));
+  const medicalDemoUsers = [
+    {
+      name: 'Fatima Noor',
+      email: 'fatima.demo@amaanat.pk',
+      cnic: '3520266778899',
+      phone: '0300-6677889',
+      city: 'Lahore',
+      role: 'receiver',
+      isSyed: false,
+      paymentDetails: { paymentMethod: 'jazzcash', accountNumber: '0300-6677889' },
+      cnicDocs: { front: null, back: null },
+      family: { fatherCnic: '3520200000101', motherCnic: '3520200000102', spouseCnic: '', childrenCnics: [] },
+      accountStatus: 'VERIFIED',
+      isVerified: true,
+      ngoVerification: null,
+      zakatEligibility: { nisab: 159214, netWealth: 10000, eligible: true, zakatDue: 0 },
+      shariahDeclared: true,
+      otpVerified: true,
+      completedDeliveries: 0,
+      trustScore: 100,
+      reviewFlag: { flagged: false, reason: '' },
+    },
+    {
+      name: 'Abdul Rehman',
+      email: 'abdulrehman.demo@amaanat.pk',
+      cnic: '3740511223344',
+      phone: '0313-1122334',
+      city: 'Rawalpindi',
+      role: 'receiver',
+      isSyed: false,
+      paymentDetails: { paymentMethod: 'easypaisa', accountNumber: '0313-1122334' },
+      cnicDocs: { front: null, back: null },
+      family: { fatherCnic: '3740500000111', motherCnic: '3740500000112', spouseCnic: '', childrenCnics: [] },
+      accountStatus: 'VERIFIED',
+      isVerified: true,
+      ngoVerification: null,
+      zakatEligibility: { nisab: 159214, netWealth: 14000, eligible: true, zakatDue: 0 },
+      shariahDeclared: true,
+      otpVerified: true,
+      completedDeliveries: 0,
+      trustScore: 100,
+      reviewFlag: { flagged: false, reason: '' },
+    },
+  ];
+
+  const newUsers = medicalDemoUsers.filter((u) => !existingCnics.has(u.cnic));
+  if (newUsers.length > 0) {
+    save('users', [...existingUsers, ...newUsers]);
+  }
+
+  const fatimaEstimateSvg = makeSvgSlipDataUrl(
+    'HOSPITAL SURGERY ESTIMATE',
+    'Patient: Fatima Noor • Jinnah Hospital Lahore',
+    'Surgery & Emergency Ward Estimate: PKR 45,000',
+    'Verified JazzCash: 0300-6677889 | Zakat Eligible',
+    '#0F5132'
+  );
+
+  const abdulRxSvg = makeSvgSlipDataUrl(
+    'DOCTOR PRESCRIPTION SLIP',
+    'Patient: Abdul Rehman • Holy Family Hospital',
+    'Monthly Diabetes Insulin & Cardiac Care Pack (1.5 kg)',
+    'Estimated Cost: PKR 8,500 | Funds OR Medicine Delivery',
+    '#0B5ED7'
+  );
+
+  const tahaKitSvg = makeSvgSlipDataUrl(
+    'DONOR MEDICINE & DEVICE DRIVE',
+    'Donor: Muhammad Taha Khuwaja • Lahore',
+    '3x Unopened Monthly Insulin & Glucometer Kits (~2 kg)',
+    'Expiry: 2027-11-30 | Sealed Manufacturer Packaging',
+    '#0F5132'
+  );
+
+  const demoMedicalEntries = [
+    {
+      key: 1700000005001,
+      category: 'medical',
+      type: 'receiver',
+      by: '3520266778899',
+      name: 'Fatima Noor',
+      city: 'Johar Town, Lahore',
+      title: 'Surgery & Hospital Bills — Jinnah Hospital Lahore',
+      quantity: 45000,
+      goalAmount: 45000,
+      confirmedAmount: 0,
+      pendingAmount: 0,
+      zakatEligible: true,
+      fundType: 'zakat',
+      paymentDetails: { paymentMethod: 'jazzcash', accountNumber: '0300-6677889' },
+      details: 'Urgent surgical procedure & ward expenses at Jinnah Hospital Lahore • Johar Town, Lahore',
+      medicalProof: {
+        fileName: 'fatima-jinnah-hospital-estimate.svg',
+        fileType: 'image/svg+xml',
+        dataUrl: fatimaEstimateSvg,
+      },
+      paymentProofs: [],
+      shipments: [],
+      medicalAid: {
+        careTypeId: 'surgery_hospital',
+        careTypeLabel: MEDICAL_CARE_TYPES[1].label,
+        contents: MEDICAL_CARE_TYPES[1].contents,
+        hospitalName: 'Jinnah Hospital Lahore',
+        cityArea: 'Johar Town, Lahore',
+        fulfillmentMode: 'funds',
+        estimatedWeightKg: 0,
+        zakatEligible: true,
+        prescriptionProof: {
+          fileName: 'fatima-jinnah-hospital-estimate.svg',
+          dataUrl: fatimaEstimateSvg,
+        },
+      },
+      status: 'open',
+    },
+    {
+      key: 1700000005002,
+      category: 'medical',
+      type: 'receiver',
+      by: '3740511223344',
+      name: 'Abdul Rehman',
+      city: 'Satellite Town, Rawalpindi',
+      title: 'Prescription Medicines & Monthly Packs — Holy Family Hospital',
+      quantity: 8500,
+      goalAmount: 8500,
+      confirmedAmount: 0,
+      pendingAmount: 0,
+      zakatEligible: true,
+      fundType: 'zakat',
+      paymentDetails: { paymentMethod: 'easypaisa', accountNumber: '0313-1122334' },
+      details: 'Monthly prescription insulin & cardiac medicines • Holy Family Hospital, Rawalpindi',
+      medicalProof: {
+        fileName: 'abdul-rehman-holy-family-rx.svg',
+        fileType: 'image/svg+xml',
+        dataUrl: abdulRxSvg,
+      },
+      paymentProofs: [],
+      shipments: [],
+      medicalAid: {
+        careTypeId: 'prescription_medicines',
+        careTypeLabel: MEDICAL_CARE_TYPES[0].label,
+        contents: MEDICAL_CARE_TYPES[0].contents,
+        hospitalName: 'Holy Family Hospital, Rawalpindi',
+        cityArea: 'Satellite Town, Rawalpindi',
+        fulfillmentMode: 'both',
+        estimatedWeightKg: 1.5,
+        zakatEligible: true,
+        prescriptionProof: {
+          fileName: 'abdul-rehman-holy-family-rx.svg',
+          dataUrl: abdulRxSvg,
+        },
+      },
+      status: 'open',
+    },
+    {
+      key: 1700000005003,
+      category: 'medical',
+      type: 'donor',
+      by: '3520255500011',
+      name: 'Muhammad Taha Khuwaja',
+      city: 'Lahore',
+      title: '3x Unopened Monthly Insulin & Glucometer Kits',
+      quantity: 3,
+      remainingPacks: 3,
+      remainingKits: 3,
+      details: '3 Unopened Monthly Insulin & Glucometer Kits • Expiry: 2027-11-30 • ~2 kg • Lahore',
+      claims: [],
+      medicalAid: {
+        careTypeId: 'medical_equipment',
+        secondaryCareTypeId: 'prescription_medicines',
+        careTypeLabel: 'Medical Devices & Prescription Medicines',
+        contents: '3 Unopened Monthly Insulin & Glucometer Kits (Sealed Manufacturer Pack)',
+        packsCount: 3,
+        remainingPacks: 3,
+        expiryDate: '2027-11-30',
+        estimatedWeightKg: 2,
+        cityArea: 'Lahore',
+        condition: 'Unopened & Sealed',
+        itemPreview: {
+          fileName: 'taha-insulin-glucometer-kits.svg',
+          dataUrl: tahaKitSvg,
+        },
+      },
+      status: 'open',
+    },
+  ];
+
+  const existingEntries = load('entries');
+  const existingKeys = new Set(existingEntries.map((e) => e.key));
+  save('entries', [
+    ...existingEntries,
+    ...demoMedicalEntries.filter((e) => !existingKeys.has(e.key)),
+  ]);
+
+  localStorage.setItem('seed_medical_v1', '1');
+}
+
 export const DEMO_ACCOUNTS = [
   {
     label: 'NGO Admin',
@@ -1465,6 +1698,32 @@ const EXTRA_SEEDED_USERS = [
     shariahDeclared: true,
     passwordPlain: 'Test@1234',
   },
+  {
+    name: 'Fatima Noor',
+    email: 'fatima.demo@amaanat.pk',
+    cnic: '3520266778899',
+    phone: '0300-6677889',
+    city: 'Lahore',
+    role: 'receiver',
+    isSyed: false,
+    paymentDetails: { paymentMethod: 'jazzcash', accountNumber: '0300-6677889' },
+    zakatEligibility: { nisab: 159214, netWealth: 10000, eligible: true, zakatDue: 0 },
+    shariahDeclared: true,
+    passwordPlain: 'Test@1234',
+  },
+  {
+    name: 'Abdul Rehman',
+    email: 'abdulrehman.demo@amaanat.pk',
+    cnic: '3740511223344',
+    phone: '0313-1122334',
+    city: 'Rawalpindi',
+    role: 'receiver',
+    isSyed: false,
+    paymentDetails: { paymentMethod: 'easypaisa', accountNumber: '0313-1122334' },
+    zakatEligibility: { nisab: 159214, netWealth: 14000, eligible: true, zakatDue: 0 },
+    shariahDeclared: true,
+    passwordPlain: 'Test@1234',
+  },
 ];
 
 /**
@@ -1518,6 +1777,17 @@ export async function ensureSeededUserPasswords() {
 
 export function generateStoreVoucherPin() {
   return `USC-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+export function isDuplicateTid(rawTid) {
+  const clean = String(rawTid || '').trim().toLowerCase();
+  if (!clean) return false;
+  return load('entries').some((item) => {
+    if (item.paymentProof?.tid?.toLowerCase() === clean) return true;
+    if ((item.paymentProofs || []).some((p) => p.tid?.toLowerCase() === clean)) return true;
+    if ((item.medicalContributions || []).some((c) => c.tid?.toLowerCase() === clean)) return true;
+    return false;
+  });
 }
 
 export function incrementRecipientDenialCount(recipientCnic) {

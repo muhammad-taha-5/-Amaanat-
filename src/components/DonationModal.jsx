@@ -6,10 +6,13 @@ import FoodRationRequestForm from './FoodRationRequestForm.jsx';
 import FoodRationDonorForm from './FoodRationDonorForm.jsx';
 import ClothesRequestForm from './ClothesRequestForm.jsx';
 import ClothesDonorForm from './ClothesDonorForm.jsx';
+import MedicalRequestForm from './MedicalRequestForm.jsx';
+import MedicalDonorForm from './MedicalDonorForm.jsx';
 import {
   CLOTHES_KITS,
   isPhysicalCategory,
   load,
+  MEDICAL_CARE_TYPES,
   RATION_KITS,
   readProofFile,
   save,
@@ -39,6 +42,12 @@ export default function DonationModal({ category, onClose }) {
     packsCount: '1',
     sizeRange: 'M–L / Ages 5–12',
     season: 'Winter',
+    cityArea: user?.city || '',
+  });
+  const [medicalForm, setMedicalForm] = useState({
+    careTypeId: 'prescription_medicines',
+    amountPkr: '',
+    hospitalName: '',
     cityArea: user?.city || '',
   });
   const [entriesState, setEntriesState] = useState(() => load('entries'));
@@ -133,25 +142,35 @@ export default function DonationModal({ category, onClose }) {
 
     const selectedKit = RATION_KITS.find((k) => k.id === rationForm.kitId) || RATION_KITS[0];
     const selectedClothesKit = CLOTHES_KITS.find((k) => k.id === clothesForm.kitId) || CLOTHES_KITS[0];
+    const selectedMedicalType =
+      MEDICAL_CARE_TYPES.find((m) => m.id === medicalForm.careTypeId) || MEDICAL_CARE_TYPES[0];
     const kitsCount = isFood
       ? Number(rationForm.kitsCount)
       : isClothes
       ? Number(clothesForm.packsCount)
+      : isMedical
+      ? Number(medicalForm.amountPkr)
       : Number(quantity);
     const cityValue = isFood
       ? rationForm.cityArea.trim()
       : isClothes
       ? clothesForm.cityArea.trim()
+      : isMedical
+      ? medicalForm.cityArea.trim()
       : user.city || '';
     const titleValue = isFood
       ? `${kitsCount}x ${selectedKit.label}${rationForm.includeInfantPack ? ' + Infant Pack' : ''}`
       : isClothes
       ? `${kitsCount}x ${selectedClothesKit.label}`
+      : isMedical
+      ? `${selectedMedicalType.label} — ${medicalForm.hospitalName.trim()}`
       : undefined;
     const detailsValue = isFood
       ? `${kitsCount} ${selectedKit.label}${rationForm.includeInfantPack ? ' + Infant & Child Nutrition Pack' : ''} • ${cityValue}`
       : isClothes
       ? `${kitsCount} ${selectedClothesKit.label} (${clothesForm.sizeRange}, ${clothesForm.season}) • ${cityValue}`
+      : isMedical
+      ? `${selectedMedicalType.label} • ${medicalForm.hospitalName.trim()} • ${cityValue}${details.trim() ? ` — ${details.trim()}` : ''}`
       : details.trim();
 
     const nextEntries = [
@@ -165,6 +184,9 @@ export default function DonationModal({ category, onClose }) {
         city: cityValue,
         title: titleValue,
         quantity: kitsCount,
+        goalAmount: isMedical ? kitsCount : undefined,
+        confirmedAmount: isMedical ? 0 : undefined,
+        pendingAmount: isMedical ? 0 : undefined,
         remainingPacks: isClothes ? kitsCount : undefined,
         details: detailsValue,
         rationKit: isFood
@@ -191,6 +213,19 @@ export default function DonationModal({ category, onClose }) {
               condition: isDonor ? 'Brand New' : 'Brand New / Gently Used',
             }
           : undefined,
+        medicalAid: isMedical
+          ? {
+              careTypeId: selectedMedicalType.id,
+              careTypeLabel: selectedMedicalType.label,
+              contents: selectedMedicalType.contents,
+              hospitalName: medicalForm.hospitalName.trim(),
+              cityArea: cityValue,
+              fulfillmentMode: selectedMedicalType.defaultWeightKg > 0 ? 'both' : 'funds',
+              estimatedWeightKg: selectedMedicalType.defaultWeightKg,
+              zakatEligible: !isDonor ? medicalZakatQualified : false,
+              prescriptionProof: medicalProof || null,
+            }
+          : undefined,
         fundType: isMedical ? medicalFundType : undefined,
         zakatEligible: isMedical && !isDonor ? medicalZakatQualified : undefined,
         medicalProof: isMedical ? medicalProof : undefined,
@@ -206,6 +241,12 @@ export default function DonationModal({ category, onClose }) {
     setMedicalProof(null);
     setRationForm((prev) => ({ ...prev, kitsCount: '1', includeInfantPack: false }));
     setClothesForm((prev) => ({ ...prev, packsCount: '1' }));
+    setMedicalForm({
+      careTypeId: 'prescription_medicines',
+      amountPkr: '',
+      hospitalName: '',
+      cityArea: user?.city || '',
+    });
     setFeedback({
       type: 'success',
       text: isDonor
@@ -369,6 +410,45 @@ export default function DonationModal({ category, onClose }) {
                 </button>
               </div>
             </div>
+          ) : isMedical && !isVolunteer ? (
+            <div className="modal-body">
+              <p className="text-secondary small mb-3">
+                {category.tag} &bull; Logged in as <strong>{user.name}</strong> ({user.role})
+              </p>
+              {isDonor ? (
+                <MedicalDonorForm
+                  user={user}
+                  submitLabel="Publish Medicine / Equipment Drive"
+                  onSaveEntry={(entryPayload) => {
+                    const next = [{ key: Date.now(), ...entryPayload }, ...entries];
+                    save('entries', next);
+                    setEntriesState(next);
+                  }}
+                />
+              ) : (
+                <MedicalRequestForm
+                  user={user}
+                  submitLabel="Post Verified Medical Request"
+                  onSaveEntry={(entryPayload) => {
+                    const next = [{ key: Date.now(), ...entryPayload }, ...entries];
+                    save('entries', next);
+                    setEntriesState(next);
+                  }}
+                />
+              )}
+              <div className="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                <Link
+                  to="/category/medical"
+                  className="btn btn-sm btn-outline-success"
+                  onClick={onClose}
+                >
+                  Open Full Medical &amp; Medicine Aid Page
+                </Link>
+                <button type="button" className="btn btn-sm btn-light" onClick={onClose}>
+                  Close
+                </button>
+              </div>
+            </div>
           ) : (
             <form onSubmit={handleSubmit}>
             <div className="modal-body">
@@ -382,6 +462,76 @@ export default function DonationModal({ category, onClose }) {
                     <>
                       <strong>Volunteer Delivery Mode:</strong> Volunteers do not post offers/requests here. Open the full{' '}
                       <strong>{category.title}</strong> page to pick up matched physical donations and verify Chain of Custody.
+                    </>
+                  ) : isMedical ? (
+                    <>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">Medical Care Type *</label>
+                        <select
+                          className="form-select"
+                          value={medicalForm.careTypeId}
+                          onChange={(e) => setMedicalForm({ ...medicalForm, careTypeId: e.target.value })}
+                        >
+                          {MEDICAL_CARE_TYPES.map((care) => (
+                            <option key={care.id} value={care.id}>
+                              {care.label}
+                            </option>
+                          ))}
+                        </select>
+                        <small className="text-secondary d-block mt-1">
+                          {(MEDICAL_CARE_TYPES.find((m) => m.id === medicalForm.careTypeId) || MEDICAL_CARE_TYPES[0]).contents}
+                        </small>
+                      </div>
+
+                      <div className="row g-2 mb-3">
+                        <div className="col-sm-5">
+                          <label className="form-label fw-semibold small">Required Amount (PKR) *</label>
+                          <input
+                            className="form-control"
+                            type="number"
+                            min="500"
+                            required
+                            placeholder="e.g. 8500"
+                            value={medicalForm.amountPkr}
+                            onChange={(e) => setMedicalForm({ ...medicalForm, amountPkr: e.target.value })}
+                          />
+                        </div>
+                        <div className="col-sm-7">
+                          <label className="form-label fw-semibold small">Hospital / Clinic Name *</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            required
+                            placeholder="e.g. Jinnah Hospital Lahore"
+                            value={medicalForm.hospitalName}
+                            onChange={(e) => setMedicalForm({ ...medicalForm, hospitalName: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">City / Sector *</label>
+                        <input
+                          className="form-control"
+                          type="text"
+                          required
+                          placeholder="e.g. Johar Town, Lahore"
+                          value={medicalForm.cityArea}
+                          onChange={(e) => setMedicalForm({ ...medicalForm, cityArea: e.target.value })}
+                        />
+                        <small className="text-muted">City/Sector only — no home street address.</small>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">Medical Details (Optional)</label>
+                        <textarea
+                          className="form-control"
+                          rows="2"
+                          placeholder="Patient condition, medicine pack or procedure notes"
+                          value={details}
+                          onChange={(e) => setDetails(e.target.value)}
+                        />
+                      </div>
                     </>
                   ) : (
                     <>
@@ -554,6 +704,76 @@ export default function DonationModal({ category, onClose }) {
                           onChange={(e) => setClothesForm({ ...clothesForm, cityArea: e.target.value })}
                         />
                         <small className="text-muted">City/Sector only — no home street address.</small>
+                      </div>
+                    </>
+                  ) : isMedical ? (
+                    <>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">Medical Care Type *</label>
+                        <select
+                          className="form-select"
+                          value={medicalForm.careTypeId}
+                          onChange={(e) => setMedicalForm({ ...medicalForm, careTypeId: e.target.value })}
+                        >
+                          {MEDICAL_CARE_TYPES.map((care) => (
+                            <option key={care.id} value={care.id}>
+                              {care.label}
+                            </option>
+                          ))}
+                        </select>
+                        <small className="text-secondary d-block mt-1">
+                          {(MEDICAL_CARE_TYPES.find((m) => m.id === medicalForm.careTypeId) || MEDICAL_CARE_TYPES[0]).contents}
+                        </small>
+                      </div>
+
+                      <div className="row g-2 mb-3">
+                        <div className="col-sm-5">
+                          <label className="form-label fw-semibold small">Required Amount (PKR) *</label>
+                          <input
+                            className="form-control"
+                            type="number"
+                            min="500"
+                            required
+                            placeholder="e.g. 8500"
+                            value={medicalForm.amountPkr}
+                            onChange={(e) => setMedicalForm({ ...medicalForm, amountPkr: e.target.value })}
+                          />
+                        </div>
+                        <div className="col-sm-7">
+                          <label className="form-label fw-semibold small">Hospital / Clinic Name *</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            required
+                            placeholder="e.g. Jinnah Hospital Lahore"
+                            value={medicalForm.hospitalName}
+                            onChange={(e) => setMedicalForm({ ...medicalForm, hospitalName: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">City / Sector *</label>
+                        <input
+                          className="form-control"
+                          type="text"
+                          required
+                          placeholder="e.g. Johar Town, Lahore"
+                          value={medicalForm.cityArea}
+                          onChange={(e) => setMedicalForm({ ...medicalForm, cityArea: e.target.value })}
+                        />
+                        <small className="text-muted">City/Sector only — no home street address.</small>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">Medical Details (Optional)</label>
+                        <textarea
+                          className="form-control"
+                          rows="2"
+                          placeholder="Patient condition, medicine pack or procedure notes"
+                          value={details}
+                          onChange={(e) => setDetails(e.target.value)}
+                        />
                       </div>
                     </>
                   ) : (

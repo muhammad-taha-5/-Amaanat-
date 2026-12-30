@@ -102,6 +102,9 @@ export default function Navbar() {
                   <Link to="/category/clothes" className={styles.navLink}>
                     Clothes &amp; Essentials
                   </Link>
+                  <Link to="/category/medical" className={styles.navLink}>
+                    Medical Aid
+                  </Link>
                   <button
                     type="button"
                     className={styles.navLinkBtn}
