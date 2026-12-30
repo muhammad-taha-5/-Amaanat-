@@ -401,17 +401,18 @@ The app seeds demo data on first load. These credentials are intended only for t
 - [ ] Server-side enforcement of CNIC binding, rate limiting and duplicate-TID checks
 - [ ] Admin audit logging, notifications and reporting
 
+
 ---
 
 <a name="author-license"></a>
-
 ## 👤 Author & License
 
 **Muhammad Taha Khuwaja**
 
-- **GitHub:** [@muhammad-taha-5](https://github.com/muhammad-taha-5)
-- **LinkedIn:** [Muhammad Taha Khuwaja](https://www.linkedin.com/in/muhammad-taha-khuwaja-/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/muhammad-taha-5 "Visit my GitHub profile")
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-FFFFFF?style=for-the-badge&logo=linkedin&logoColor=0A66C2)](https://www.linkedin.com/in/muhammad-taha-khuwaja-/ "Connect with me on LinkedIn")
 
+Released under the **MIT License**. See the `LICENSE` file for details.
 Released under the **MIT License**. See the `LICENSE` file for details.
 
 <div align="center">
@@ -419,3 +420,4 @@ Released under the **MIT License**. See the `LICENSE` file for details.
 *Amaanat: Every Act of Kindness, Verified & Delivered.* 🤍
 
 </div>
+
